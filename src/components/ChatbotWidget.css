@@ -1,0 +1,128 @@
+.chatbot-widget {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 50;
+}
+
+.chatbot-widget__toggle {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: none;
+  background-color: #4338ca;
+  color: #ffffff;
+  font-size: 22px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.chatbot-widget__toggle:hover {
+  background-color: #372aa8;
+}
+
+.chatbot-widget__panel {
+  position: absolute;
+  right: 0;
+  bottom: 64px;
+  width: 320px;
+  max-height: 420px;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.chatbot-widget__header {
+  padding: 12px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+  border-bottom: 1px solid #e5e7eb;
+  background-color: #f9fafb;
+}
+
+.chatbot-widget__messages {
+  flex: 1;
+  min-height: 160px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chatbot-widget__empty {
+  color: #9ca3af;
+  font-size: 13px;
+  margin: 0;
+  text-align: center;
+}
+
+.chatbot-widget__bubble {
+  max-width: 80%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.chatbot-widget__bubble--user {
+  align-self: flex-end;
+  background-color: #4338ca;
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+
+.chatbot-widget__bubble--bot {
+  align-self: flex-start;
+  background-color: #f3f4f6;
+  color: #111827;
+  border-bottom-left-radius: 4px;
+}
+
+.chatbot-widget__form {
+  display: flex;
+  gap: 6px;
+  padding: 10px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.chatbot-widget__input {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.chatbot-widget__send {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background-color: #4338ca;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chatbot-widget__send:hover {
+  background-color: #372aa8;
+}
+
+@media (max-width: 640px) {
+  .chatbot-widget {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .chatbot-widget__panel {
+    width: calc(100vw - 32px);
+  }
+}
