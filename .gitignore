@@ -7,3 +7,5 @@ dist-ssr
 !.env.example
 .vscode/*
 !.vscode/extensions.json
+dev_err.log
+dev_out.log

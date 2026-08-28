@@ -6,16 +6,17 @@
   position: relative;
   background: none;
   border: none;
-  font-size: 18px;
+  font-size: 20px;
   cursor: pointer;
   padding: 6px 8px;
+  color: var(--ig-black);
 }
 
 .notification-bell__badge {
   position: absolute;
   top: 0;
   right: 0;
-  background-color: #dc2626;
+  background-color: var(--ig-red);
   color: #ffffff;
   font-size: 10px;
   font-weight: 700;
@@ -27,12 +28,12 @@
 .notification-bell__dropdown {
   position: absolute;
   right: 0;
-  top: 36px;
+  top: 40px;
   width: 280px;
   background-color: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--ig-border);
+  border-radius: var(--ig-radius-lg);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
   padding: 8px;
   z-index: 10;
   display: flex;
@@ -42,7 +43,7 @@
 
 .notification-bell__empty {
   font-size: 13px;
-  color: #9ca3af;
+  color: var(--ig-gray);
   padding: 8px;
   margin: 0;
 }
@@ -55,17 +56,17 @@
   background: none;
   border: none;
   padding: 8px;
-  border-radius: 6px;
+  border-radius: var(--ig-radius);
   cursor: pointer;
   font-size: 12px;
 }
 
 .notification-bell__item:hover {
-  background-color: #f3f4f6;
+  background-color: var(--ig-gray-light);
 }
 
 .notification-bell__item--unread {
-  background-color: #fef9c3;
+  background-color: #eff6ff;
   font-weight: 600;
 }
 
@@ -77,5 +78,5 @@
 }
 
 .notification-bell__text {
-  color: #111827;
+  color: var(--ig-black);
 }
