@@ -1,7 +1,9 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { useAuth } from './AuthContext'
+import { useApiKey } from './ApiKeyContext'
 import { loadData, saveData } from '../utils/storage'
 import { sendChatMessage } from '../utils/chatbotApi'
+import { sendGeminiMessageDirect } from '../utils/aiProviders/gemini'
 
 // AI 챗봇(고민상담) 대화 내용을 사용자별로 저장/조회하는 Context
 // 공통 항목 형태: { id, userId, role('user'|'assistant'), text, createdAt }
@@ -11,6 +13,7 @@ const MESSAGES_KEY = 'chatbot_messages'
 
 export function ChatbotProvider({ children }) {
   const { currentUser } = useAuth()
+  const { myKeyInfo, hasOwnKey } = useApiKey()
   const [messages, setMessages] = useState(() => loadData(MESSAGES_KEY, []))
   const [loading, setLoading] = useState(false)
 
@@ -37,6 +40,8 @@ export function ChatbotProvider({ children }) {
   }
 
   // 4단계: 서버리스 함수(api/chat.js)를 거쳐서 실제 Gemini AI의 응답을 받아온다.
+  // 7단계(BYOK): 사용자가 자신의 API 키를 등록했다면, 서버를 거치지 않고
+  // 브라우저에서 곧바로 해당 AI 회사로 요청을 보내 운영자의 무료 한도와 무관하게 이용한다.
   // 최근 대화 몇 개를 함께 보내서 AI가 이전 맥락을 참고할 수 있도록 한다.
   const RECENT_HISTORY_LIMIT = 12
 
@@ -49,10 +54,20 @@ export function ChatbotProvider({ children }) {
       const history = [...myMessages, userMessage]
         .slice(-RECENT_HISTORY_LIMIT)
         .map((m) => ({ role: m.role, text: m.text }))
-      const reply = await sendChatMessage(history)
+
+      const reply =
+        hasOwnKey && myKeyInfo.provider === 'gemini'
+          ? await sendGeminiMessageDirect(history, myKeyInfo.apiKey)
+          : await sendChatMessage(history)
+
       addMessage('assistant', reply)
     } catch (error) {
-      addMessage('assistant', '지금은 답변을 가져올 수 없어요. 잠시 후 다시 시도해주세요.')
+      addMessage(
+        'assistant',
+        hasOwnKey
+          ? '등록하신 API 키로 응답을 가져오지 못했어요. 키가 올바른지 확인해주세요.'
+          : '지금은 답변을 가져올 수 없어요. 잠시 후 다시 시도해주세요.',
+      )
     } finally {
       setLoading(false)
     }
@@ -62,6 +77,7 @@ export function ChatbotProvider({ children }) {
     messages: myMessages,
     sendMessage,
     loading,
+    usingOwnKey: hasOwnKey,
   }
 
   return <ChatbotContext.Provider value={value}>{children}</ChatbotContext.Provider>

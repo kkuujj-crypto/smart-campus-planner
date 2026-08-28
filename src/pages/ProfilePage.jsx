@@ -1,18 +1,35 @@
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
+import { useApiKey } from '../context/ApiKeyContext'
 
 function ProfilePage() {
   const { currentUser, updateProfile, logOut } = useAuth()
+  const { myKeyInfo, hasOwnKey, setMyApiKey, clearMyApiKey } = useApiKey()
   const [name, setName] = useState(currentUser?.name || '')
   const [department, setDepartment] = useState(currentUser?.department || '')
   const [grade, setGrade] = useState(currentUser?.grade || '')
   const [saved, setSaved] = useState(false)
+  const [apiKeyInput, setApiKeyInput] = useState(myKeyInfo?.apiKey || '')
+  const [apiKeySaved, setApiKeySaved] = useState(false)
 
   function handleSave(event) {
     event.preventDefault()
     updateProfile({ name, department, grade })
     setSaved(true)
     setTimeout(() => setSaved(false), 2000)
+  }
+
+  function handleApiKeySave(event) {
+    event.preventDefault()
+    if (!apiKeyInput.trim()) return
+    setMyApiKey('gemini', apiKeyInput)
+    setApiKeySaved(true)
+    setTimeout(() => setApiKeySaved(false), 2000)
+  }
+
+  function handleApiKeyClear() {
+    setApiKeyInput('')
+    clearMyApiKey()
   }
 
   return (
@@ -49,6 +66,53 @@ function ProfilePage() {
         <button type="submit" className="auth-form__submit">
           저장
         </button>
+      </form>
+
+      <hr className="profile-divider" />
+
+      <h2 className="section-title">내 AI API 키 등록 (선택)</h2>
+      <p className="page__description">
+        기본적으로는 운영자가 제공하는 무료 챗봇을 별도 설정 없이 바로 이용할 수 있습니다.
+        더 많이 이용하고 싶다면, 직접 발급받은 Gemini API 키를 등록해서 운영자의 무료 한도와
+        무관하게 챗봇을 이용할 수 있습니다. 등록한 키는 서버로 전송되지 않고 이 브라우저에만
+        저장됩니다.
+      </p>
+
+      <form className="auth-form" onSubmit={handleApiKeySave}>
+        <label className="auth-form__field">
+          Gemini API 키
+          <input
+            type="password"
+            value={apiKeyInput}
+            onChange={(e) => setApiKeyInput(e.target.value)}
+            placeholder="Google AI Studio에서 발급받은 키를 입력하세요"
+            autoComplete="off"
+          />
+        </label>
+
+        <p className="api-key-hint">
+          ⚠️ 공용 컴퓨터에서는 이용 후 반드시 키를 삭제해주세요. 또한 발급받은 키에는 이
+          사이트 도메인으로 제한을 걸거나 하루/한 달 사용량 한도를 설정해두면 더 안전합니다.
+        </p>
+
+        {apiKeySaved && <p className="auth-form__success">API 키가 저장되었습니다.</p>}
+        {hasOwnKey && !apiKeySaved && (
+          <p className="api-key-status">
+            현재 내 API 키({myKeyInfo.provider === 'gemini' ? 'Gemini' : myKeyInfo.provider})로
+            챗봇을 이용 중입니다.
+          </p>
+        )}
+
+        <div className="api-key-actions">
+          <button type="submit" className="auth-form__submit">
+            저장
+          </button>
+          {hasOwnKey && (
+            <button type="button" className="auth-form__toggle" onClick={handleApiKeyClear}>
+              등록한 키 삭제하고 무료 체험으로 돌아가기
+            </button>
+          )}
+        </div>
       </form>
 
       <button type="button" className="auth-form__toggle" onClick={logOut}>

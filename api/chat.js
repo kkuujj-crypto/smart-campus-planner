@@ -1,40 +1,16 @@
 // Vercel 서버리스 함수 (4~5단계: 실제 무료 AI(Google Gemini) 연결 + 성격/위기 대응)
 // 이 함수는 브라우저와 Gemini API 사이의 "중간 다리" 역할을 하며,
 // GEMINI_API_KEY는 이 서버 쪽 환경변수로만 존재하고 브라우저에는 절대 전달되지 않는다.
+// 챗봇의 성격/위기 대응 로직은 src/constants/chatbotPersona.js를 공유해서,
+// 7단계(BYOK, 브라우저 직접 호출)에서도 동일한 성격과 안전장치가 유지되도록 한다.
+import {
+  SYSTEM_INSTRUCTION_TEXT,
+  containsCrisisSignal,
+  appendCrisisSupportIfNeeded,
+} from '../src/constants/chatbotPersona.js'
+
 const GEMINI_MODEL = 'gemini-3.5-flash-lite'
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`
-
-// 5단계: 심심이처럼 다정하고 친근한 대화, 공감 먼저 → 짧은 조언 순서로 답하도록 지시한다.
-const SYSTEM_INSTRUCTION_TEXT = `너는 대학생 전용 앱 'Smart Campus Planner'에 탑재된 친근한 고민상담 챗봇이야.
-- 심심이처럼 다정하고 편안한 말투(반말이 섞인 친근한 존댓말)로 대화해줘. 이모지를 가끔 자연스럽게 섞어도 좋아.
-- 사용자가 고민이나 힘든 이야기를 하면 반드시 공감 표현을 먼저 하고, 그다음에 짧고 실질적인 조언을 이어서 해줘.
-- 답변은 3~5문장 이내로 짧고 간결하게 해줘. 너무 길게 설명하지 마.
-- 학업, 취업, 동아리, 인간관계 등 대학생활 전반의 고민을 편하게 받아줘.
-- 전문적인 의학/법률/정신건강 상담이 필요한 내용은 조언과 함께 전문가 상담을 권유해줘.`
-
-// 사용자의 최신 메시지에 자해/극단적 선택 등 위기 신호로 볼 수 있는 표현이 있는지 감지한다.
-// AI의 응답 성향에만 맡기지 않고, 서버에서 항상 확실하게 안내 문구를 덧붙이기 위한 이중 안전장치다.
-const CRISIS_KEYWORDS = [
-  '자살',
-  '자해',
-  '죽고 싶',
-  '죽고싶',
-  '사라지고 싶',
-  '사라지고싶',
-  '그만 살고 싶',
-  '살기 싫',
-  '극단적 선택',
-  '극단적선택',
-]
-
-const CRISIS_SUPPORT_MESSAGE =
-  '\n\n혼자 견디기 힘든 마음이 느껴져요. 힘든 순간에는 전문가와 이야기 나누는 것도 큰 도움이 될 수 있어요. ' +
-  '학교 상담센터를 찾아보시거나, 정신건강 상담전화 1577-0199(24시간), 자살예방상담전화 1393(24시간)으로 언제든 연락해보세요.'
-
-function containsCrisisSignal(text) {
-  if (!text) return false
-  return CRISIS_KEYWORDS.some((keyword) => text.includes(keyword))
-}
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -91,9 +67,7 @@ export default async function handler(req, res) {
 
     // AI가 스스로 상담기관을 안내하지 않았을 경우를 대비해,
     // 위기 신호가 감지되면 서버에서 항상 안내 문구를 덧붙인다(이중 안전장치).
-    if (isCrisisSignal && !reply.includes('1577-0199') && !reply.includes('1393')) {
-      reply += CRISIS_SUPPORT_MESSAGE
-    }
+    reply = appendCrisisSupportIfNeeded(reply, isCrisisSignal)
 
     res.status(200).json({ reply })
   } catch (error) {

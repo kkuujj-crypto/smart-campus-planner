@@ -414,6 +414,36 @@ body {
   border-top: 1px solid #e5e7eb;
 }
 
+.profile-divider {
+  margin: 24px 0;
+  border: none;
+  border-top: 1px solid #e5e7eb;
+}
+
+.api-key-hint {
+  font-size: 12px;
+  color: #b45309;
+  background-color: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.api-key-status {
+  font-size: 13px;
+  color: #16a34a;
+  margin: 0;
+}
+
+.api-key-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 .dashboard-urgent-title {
   color: #b91c1c;
 }
