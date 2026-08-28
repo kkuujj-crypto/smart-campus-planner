@@ -36,7 +36,9 @@ export async function sendGroqMessageDirect(messages, apiKey) {
   if (!response.ok) {
     const errorText = await response.text().catch(() => '')
     console.error('[groq direct] API 오류:', response.status, errorText)
-    throw new Error('내 API 키로 Groq 응답을 가져오지 못했습니다. 키가 올바른지 확인해주세요.')
+    const error = new Error('내 API 키로 Groq 응답을 가져오지 못했습니다. 키가 올바른지 확인해주세요.')
+    error.status = response.status
+    throw error
   }
 
   const data = await response.json()

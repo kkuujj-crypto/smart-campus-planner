@@ -11,6 +11,22 @@ const ChatbotContext = createContext(null)
 
 const MESSAGES_KEY = 'chatbot_messages'
 
+// 10단계: 오류 상황(서버 응답 실패, 하루 사용량 한도 초과, 네트워크 끊김 등)에 맞는
+// 사용자 친화적인 안내 문구를 만들어준다.
+function buildErrorMessage(error, hasOwnKey) {
+  if (error?.code === 'NETWORK_ERROR') {
+    return '인터넷 연결이 불안정한 것 같아요. 연결 상태를 확인하고 다시 시도해주세요.'
+  }
+  if (error?.code === 'RATE_LIMITED' || error?.status === 429) {
+    return hasOwnKey
+      ? '등록하신 API 키의 사용량 한도를 초과한 것 같아요. 잠시 후 다시 시도해주세요.'
+      : '지금 챗봇 이용자가 많아 무료 이용 한도에 도달했어요. 잠시 후 다시 시도해주시거나, 내 정보 화면에서 개인 API 키를 등록하면 계속 이용할 수 있어요.'
+  }
+  return hasOwnKey
+    ? '등록하신 API 키로 응답을 가져오지 못했어요. 키가 올바른지 확인해주세요.'
+    : '지금은 답변을 가져올 수 없어요. 잠시 후 다시 시도해주세요.'
+}
+
 export function ChatbotProvider({ children }) {
   const { currentUser } = useAuth()
   const { myKeyInfo, hasOwnKey } = useApiKey()
@@ -65,12 +81,7 @@ export function ChatbotProvider({ children }) {
 
       addMessage('assistant', reply)
     } catch (error) {
-      addMessage(
-        'assistant',
-        hasOwnKey
-          ? '등록하신 API 키로 응답을 가져오지 못했어요. 키가 올바른지 확인해주세요.'
-          : '지금은 답변을 가져올 수 없어요. 잠시 후 다시 시도해주세요.',
-      )
+      addMessage('assistant', buildErrorMessage(error, hasOwnKey))
     } finally {
       setLoading(false)
     }
