@@ -3,7 +3,8 @@ import { useAuth } from './AuthContext'
 import { useApiKey } from './ApiKeyContext'
 import { loadData, saveData } from '../utils/storage'
 import { sendChatMessage } from '../utils/chatbotApi'
-import { sendGeminiMessageDirect } from '../utils/aiProviders/gemini'
+import { sendMessageWithProvider } from '../utils/aiProviders'
+import { AI_PROVIDERS } from '../constants/aiProviders'
 
 // AI 챗봇(고민상담) 대화 내용을 사용자별로 저장/조회하는 Context
 // 공통 항목 형태: { id, userId, role('user'|'assistant'), text, createdAt }
@@ -55,9 +56,12 @@ export function ChatbotProvider({ children }) {
         .slice(-RECENT_HISTORY_LIMIT)
         .map((m) => ({ role: m.role, text: m.text }))
 
+      // 사용자가 자신의 키를 등록했고, 그 공급사가 브라우저 직접 호출을 지원하면
+      // 서버를 거치지 않고 곧바로 해당 AI 회사로 요청을 보낸다.
+      const provider = myKeyInfo ? AI_PROVIDERS[myKeyInfo.provider] : null
       const reply =
-        hasOwnKey && myKeyInfo.provider === 'gemini'
-          ? await sendGeminiMessageDirect(history, myKeyInfo.apiKey)
+        hasOwnKey && provider?.directBrowserCall
+          ? await sendMessageWithProvider(myKeyInfo.provider, history, myKeyInfo.apiKey)
           : await sendChatMessage(history)
 
       addMessage('assistant', reply)
