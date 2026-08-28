@@ -115,6 +115,13 @@ function ProfilePage() {
           에서 무료로 발급받을 수 있습니다. ⚠️ 공용 컴퓨터에서는 이용 후 반드시 키를
           삭제해주세요. 또한 발급받은 키에는 이 사이트 도메인으로 제한을 걸거나 하루/한 달
           사용량 한도를 설정해두면 더 안전합니다.
+          {!providerMeta.directBrowserCall && (
+            <>
+              {' '}
+              ℹ️ {providerMeta.label}은(는) 다른 회사와 달리 브라우저에서 직접 연결할 수 없어,
+              키를 저장하지 않고 그 순간의 요청에만 전달하는 안전한 중계 방식으로 연결됩니다.
+            </>
+          )}
         </p>
 
         {apiKeySaved && <p className="auth-form__success">API 키가 저장되었습니다.</p>}
